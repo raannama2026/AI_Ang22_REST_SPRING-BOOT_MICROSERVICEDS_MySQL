@@ -1,0 +1,204 @@
+<div class="catalog-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/product-catalog" aria-label="E-Commerce Store home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5 8.5h14l1 12H4l1-12Z" />
+          <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">E-Commerce Store</span>
+        <span class="brand-tagline">Rajesh Annamalai - Author</span>
+      </span>
+    </a>
+
+    <div class="account">
+      @if (currentUser(); as user) {
+        <span class="welcome">Hi, {{ user.fullName }}</span>
+        <button class="account-action" type="button" (click)="logout()">Log out</button>
+      } @else {
+        <a class="account-action" routerLink="/">Sign in</a>
+      }
+    </div>
+  </header>
+
+  <main class="catalog-content">
+    <section class="intro" aria-labelledby="catalog-title">
+      <div>
+        <p class="eyebrow">Good finds, every day</p>
+        <h1 id="catalog-title">Explore the collection</h1>
+        <p class="intro-copy">Thoughtful picks for the way you live, work, and play.</p>
+      </div>
+      <span class="result-count" aria-live="polite">
+        {{ totalElements() }} {{ totalElements() === 1 ? 'product' : 'products' }}
+      </span>
+    </section>
+
+    <section class="filters" aria-label="Product filters">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 4.2 4.2" />
+        </svg>
+        <input
+          type="search"
+          [value]="searchTerm()"
+          (input)="updateSearch($event)"
+          placeholder="Search products (e.g., Galaxy, Laptop)..."
+          aria-label="Search products"
+        />
+        @if (searchTerm()) {
+          <button
+            class="clear-search"
+            type="button"
+            (click)="clearSearch()"
+            aria-label="Clear search"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15" />
+            </svg>
+          </button>
+        }
+      </label>
+
+      <div class="category-scroll" aria-label="Filter by category">
+        <button
+          class="category-chip"
+          [class.is-selected]="selectedCategoryId() === null"
+          [attr.aria-pressed]="selectedCategoryId() === null"
+          type="button"
+          (click)="selectCategory(null)"
+        >
+          All
+        </button>
+        @if (categoriesLoading()) {
+          <span class="category-loading" aria-label="Loading categories"></span>
+          <span class="category-loading category-loading-short" aria-hidden="true"></span>
+        } @else {
+          @for (category of categories(); track category.categoryId) {
+            <button
+              class="category-chip"
+              [class.is-selected]="selectedCategoryId() === category.categoryId"
+              [attr.aria-pressed]="selectedCategoryId() === category.categoryId"
+              type="button"
+              (click)="selectCategory(category.categoryId)"
+            >
+              {{ category.name }}
+            </button>
+          }
+        }
+      </div>
+    </section>
+
+    @if (categoriesErrorMessage(); as message) {
+      <div class="notice notice-subtle" role="alert">
+        <span>{{ message }}</span>
+        <button class="retry-button" type="button" (click)="retryCategories()">
+          Retry categories
+        </button>
+      </div>
+    }
+
+    @if (errorMessage(); as message) {
+      <div class="notice" role="alert">
+        <span>{{ message }}</span>
+        <button class="retry-button" type="button" (click)="retryProducts()">Try again</button>
+      </div>
+    }
+
+    <section class="product-section" aria-label="Products">
+      @if (loading()) {
+        <div class="product-grid" aria-label="Loading products" aria-busy="true">
+          @for (card of skeletonCards; track $index) {
+            <article class="product-card skeleton-card">
+              <div class="skeleton-image"></div>
+              <div class="skeleton-line skeleton-category"></div>
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line skeleton-description"></div>
+              <div class="skeleton-line skeleton-price"></div>
+            </article>
+          }
+        </div>
+      } @else if (products().length > 0) {
+        <div class="product-grid">
+          @for (product of products(); track product.productId) {
+            <a class="product-card" [routerLink]="productDetailsUrl(product.productId)">
+              <div class="product-image">
+                @if (productImageUrl(product); as imageUrl) {
+                  <img [src]="imageUrl" [alt]="product.name" loading="lazy" />
+                } @else {
+                  <div class="image-placeholder" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none">
+                      <rect x="7" y="9" width="34" height="30" rx="4" />
+                      <circle cx="18" cy="20" r="3" />
+                      <path d="m10 34 10-10 7 7 5-5 6 8" />
+                    </svg>
+                  </div>
+                }
+              </div>
+              <div class="product-copy">
+                <span class="product-category">{{ product.categoryName }}</span>
+                <h2>{{ product.name }}</h2>
+                <p class="product-description">{{ product.description }}</p>
+                <div class="product-footer">
+                  <span class="product-price">
+                    {{ product.basePrice | currency: 'INR' : 'symbol' : '1.2-2' }}
+                  </span>
+                  <span class="details-link">
+                    View details
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M4 10h12m-5-5 5 5-5 5" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="21" cy="21" r="12" />
+              <path d="m30 30 9 9M16 21h10" />
+            </svg>
+          </span>
+          <h2>No products found</h2>
+          <p>Try a different search or choose another category.</p>
+          @if (searchTerm()) {
+            <button class="reset-button" type="button" (click)="clearSearch()">Clear search</button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (!loading() && totalElements() > 0) {
+      <nav class="pagination" aria-label="Product pages">
+        <button
+          class="page-button"
+          type="button"
+          [disabled]="page() === 0"
+          (click)="goToPage(page() - 1)"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m12.5 4-6 6 6 6" />
+          </svg>
+          Previous
+        </button>
+        <span class="page-indicator">Page {{ page() + 1 }} of {{ pageCount() }}</span>
+        <button
+          class="page-button"
+          type="button"
+          [disabled]="page() + 1 >= pageCount()"
+          (click)="goToPage(page() + 1)"
+        >
+          Next
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m7.5 4 6 6-6 6" />
+          </svg>
+        </button>
+      </nav>
+    }
+  </main>
+</div>

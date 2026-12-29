@@ -1,0 +1,152 @@
+<div class="details-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/product-catalog" aria-label="E-Commerce Store">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5 8.5h14l1 12H4l1-12Z" />
+          <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">E-Commerce Store</span>
+        <span class="brand-tagline">Rajesh Annamalai - Author</span>
+      </span>
+    </a>
+    <a class="back-link" routerLink="/product-catalog">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="m12.5 4-6 6 6 6" />
+      </svg>
+      Back to products
+    </a>
+  </header>
+
+  <main class="details-content">
+    @if (loading()) {
+      <div class="details-skeleton" aria-label="Loading product details" aria-busy="true">
+        <div class="skeleton-gallery"></div>
+        <div class="skeleton-copy">
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+      </div>
+    } @else if (errorMessage(); as message) {
+      <section class="error-state" role="alert">
+        <h1>We couldn't load this product</h1>
+        <p>{{ message }}</p>
+        <button class="primary-button" type="button" (click)="retry()">Try again</button>
+      </section>
+    } @else if (product(); as item) {
+      <article class="product-details">
+        <section class="gallery" aria-label="Product images">
+          <div class="hero-image">
+            @if (selectedImage(); as image) {
+              <img [src]="image.imageUrl" [alt]="item.name" />
+            } @else {
+              <div class="image-placeholder" aria-label="No product image available">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <rect x="7" y="9" width="34" height="30" rx="4" />
+                  <circle cx="18" cy="20" r="3" />
+                  <path d="m10 34 10-10 7 7 5-5 6 8" />
+                </svg>
+                <span>Product image</span>
+              </div>
+            }
+          </div>
+          @if (images().length > 1) {
+            <div class="thumbnail-list" aria-label="Choose product image">
+              @for (image of images(); track image.imageId) {
+                <button
+                  class="thumbnail"
+                  [class.is-selected]="selectedImage()?.imageId === image.imageId"
+                  type="button"
+                  [attr.aria-label]="'Show product image ' + image.sortOrder"
+                  [attr.aria-pressed]="selectedImage()?.imageId === image.imageId"
+                  (click)="selectImage(image)"
+                >
+                  <img [src]="image.imageUrl" [alt]="item.name + ' image ' + image.sortOrder" />
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="product-info">
+          <span class="category-label">{{ item.categoryName }}</span>
+          <h1>{{ item.name }}</h1>
+          <p class="price">{{ item.basePrice | currency: 'INR' : 'symbol' : '1.2-2' }}</p>
+          <p class="description">{{ item.description }}</p>
+
+          @if (item.variants.length > 0) {
+            <fieldset class="variant-section">
+              <legend>Choose a variant</legend>
+              <div class="variant-list">
+                @for (variant of item.variants; track variant.variantId) {
+                  <button
+                    class="variant-option"
+                    [class.is-selected]="selectedVariant()?.variantId === variant.variantId"
+                    [class.is-unavailable]="variant.stockQuantity === 0"
+                    [disabled]="variant.stockQuantity === 0"
+                    type="button"
+                    [attr.aria-pressed]="selectedVariant()?.variantId === variant.variantId"
+                    (click)="selectVariant(variant)"
+                  >
+                    <span>{{ variant.size }}</span>
+                    <span class="variant-divider" aria-hidden="true"></span>
+                    <span>{{ variant.color }}</span>
+                  </button>
+                }
+              </div>
+            </fieldset>
+          }
+
+          @if (selectedVariant(); as variant) {
+            <div
+              class="stock-status"
+              [class.low-stock]="variant.stockQuantity > 0 && variant.stockQuantity <= 5"
+              [class.out-of-stock]="variant.stockQuantity === 0"
+            >
+              <span class="stock-dot" aria-hidden="true"></span>
+              @if (variant.stockQuantity === 0) {
+                <span>Out of stock</span>
+              } @else if (variant.stockQuantity <= 5) {
+                <span>Low stock · {{ variant.stockQuantity }} available</span>
+              } @else {
+                <span>In stock · {{ variant.stockQuantity }} available</span>
+              }
+            </div>
+
+            @if (variant.stockQuantity > 0) {
+              <div class="quantity-row">
+                <span>Quantity</span>
+                <div class="quantity-control" aria-label="Quantity">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    [disabled]="quantity() <= 1"
+                    (click)="decreaseQuantity()"
+                  >
+                    −
+                  </button>
+                  <span aria-live="polite">{{ quantity() }}</span>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    [disabled]="quantity() >= variant.stockQuantity"
+                    (click)="increaseQuantity()"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            }
+          } @else {
+            <p class="no-variants">No variants are currently listed for this product.</p>
+          }
+        </section>
+      </article>
+    }
+  </main>
+</div>
