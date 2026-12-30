@@ -9,7 +9,7 @@ Pros:
 	Swagger pdf is attached to see all functionality w.r.t Backend microservices.
 	MySQL
 3. I learnt from my mistakes, small bugs and steps to follow.
-4. Not a single line of code was written by me in editor, but some steps has to followed.
+4. Not a single line of code was written by me in editor, Developed an end-to-end proof of concept using AI-assisted coding tools, with hands-on involvement in architecture, requirement analysis, integration, debugging, troubleshooting and application validation..
 5. You can take this as starting point, and proceed forward.
 
 
